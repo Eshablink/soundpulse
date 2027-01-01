@@ -3,13 +3,46 @@
 .hero .paths{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hero .paths a{padding:12px 17px;border-radius:30px;color:#fff;border:1px solid #ffffff50;font:600 14px/1.35 system-ui;text-decoration:none}.hero .paths a:first-child{color:#101924;background:#b6f5d2;border-color:transparent}.hero .paths a:hover{box-shadow:0 0 0 2px #fff9}
 .hero>div:first-child{min-width:0}.hero h1{font-size:clamp(30px,4vw,56px);letter-spacing:-.045em;line-height:1.06}
 .shell .hero{background:radial-gradient(circle at 85% 40%,#52477d77,transparent 44%),linear-gradient(130deg,#202936,#121420)}.hero .hero-visual{background:repeating-radial-gradient(circle,#ffffff0c 0 1px,transparent 2px 7px);padding:24px 0;border-radius:50%}
+</style><style>
+
+:root{--canvas:#131116;--panel:#201c24;--mint:#ffac85;--mint2:#ff946d;--ink:#25120c;--violet:#c7acff}
+.sleeve{display:grid;grid-template-columns:1fr 43%;align-items:center;background:linear-gradient(112deg,#ff754b 0 56%,#b39bff 56%);color:#17131a;padding:4%;overflow:hidden;margin-bottom:22px}
+.sleeve h1{font:1000 clamp(55px,7.8vw,120px)/.86 Arial,sans-serif;letter-spacing:-.085em;margin:26px 0}
+.sleeve small,.sleeve .paths{font:700 12px monospace;letter-spacing:.05em}.sleeve p{max-width:28ch;font-size:17px}
+.sleeve button{border:0;background:#151219;color:white;padding:14px 24px;border-radius:40px;margin:0 0 18px;font-weight:750}.sleeve a{color:inherit;text-decoration:underline}
+.vinyl{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 2px,#ffffff16 3px 4px),conic-gradient(#080708,#39353d,#080708 24%,#161417,#58525a,#080708 66%,#343237,#080708);box-shadow:5px 18px 22px #23103266}
+.vinyl output{width:41%;aspect-ratio:1;border-radius:50%;background:#fff0ce;display:grid;place-items:center;font:bold clamp(12px,1.5vw,22px) monospace;text-align:center;overflow-wrap:anywhere;padding:4%;text-transform:uppercase}
+.shell .metric,.shell .panel,.shell .model-card{background:#201c24;border-radius:4px}.shell .bar-fill{background:#ff9169}
+@media(max-width:700px){.sleeve{grid-template-columns:1fr;padding:22px;background:linear-gradient(165deg,#ff754b 65%,#b39bff 65%)}.vinyl{width:205px;justify-self:end;margin:14px 0 -40px}}
 </style></head>
 <body><a class="skip" href="#filters">Skip to filters</a>
 <header><a class="brand" href="./"><span class="logo">◖<b>▥</b>◗</span><span>SoundPulse<small>Music intelligence</small></span></a><div class="header-right"><span id="load-state" class="status" role="status">Loading catalog…</span><a class="link" href="https://github.com/Eshablink/soundpulse" target="_blank" rel="noopener">GitHub ↗</a></div></header>
 <div class="shell"><aside class="nav"><div class="nav-title">Explore</div><a href="#overview" class="nav-link active">◫ &nbsp; Overview</a><a href="#genres" class="nav-link">▤ &nbsp; Genre performance</a><a href="#growth" class="nav-link">↗ &nbsp; Growth insights</a><a href="#tracks" class="nav-link">♫ &nbsp; Track explorer</a><a href="#model" class="nav-link">◈ &nbsp; Model evaluation</a><div class="nav-foot"><small>Historical snapshot</small><p>Independent portfolio analysis. No live Spotify API or listener data.</p><a href="https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset" target="_blank" rel="noopener">Dataset source ↗</a></div></aside>
 <main id="overview">
-<div class="hero"><div><p class="eyebrow">MUSIC &amp; GROWTH INTELLIGENCE</p><h1>Discover tracks.<br>Compare <span>genres.</span></h1><p class="lede">See how popularity, energy and danceability vary across the catalog.</p><div class="paths"><a href="#genres">Compare genres ↓</a><a href="#tracks">Browse tracks</a></div></div><div class="hero-visual" aria-hidden="true"><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="visual-caption">CATALOG / SIGNAL</div></div></div>
-<div id="error" class="error" hidden role="alert"></div>
+<section class="sleeve">
+<div><small>SOUNDPULSE / CATALOG EDITION</small><h1>Dig into<br>the mix.</h1>
+<p>Pick a genre to explore its tracks and audio features.</p>
+<button id="spin" disabled>Shuffle genre ↗</button>
+<div class="paths"><a href="#genres">Compare genres</a> · <a href="#tracks">Browse tracks</a></div></div>
+<div class="vinyl"><output id="discLabel">All genres</output></div></section>
+<script type="module">
+const genre=document.querySelector('#genre'),spin=document.querySelector('#spin'),label=document.querySelector('#discLabel')
+function sync(){
+ spin.disabled=genre.options.length<2
+ label.textContent=genre.value||'All genres'
+}
+new MutationObserver(sync).observe(genre,{childList:true})
+sync()
+genre.addEventListener('change',sync)
+document.addEventListener('click',()=>requestAnimationFrame(sync))
+spin.onclick=()=>{
+ const choices=[...genre.options].filter(o=>o.value&&o.value!==genre.value)
+ if(!choices.length)return
+ genre.value=choices[Math.floor(Math.random()*choices.length)].value
+ genre.dispatchEvent(new Event('change'))
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) label.parentElement.animate([{transform:'rotate(-180deg)'},{transform:'rotate(0deg)'}],650)
+}
+</script><div id="error" class="error" hidden role="alert"></div>
 <section id="filters" class="filterbar" aria-label="Catalog filters"><div><label for="genre">Genre</label><select id="genre"><option value="">All genres</option></select></div><div><label for="search">Track or artist</label><input id="search" type="search" placeholder="Search catalog"></div><div><label for="explicit">Content</label><select id="explicit"><option value="">All tracks</option><option value="0">Not flagged explicit</option><option value="1">Explicit</option></select></div><div><label for="minpop">Min. popularity <b id="minvalue">0</b></label><input id="minpop" type="range" min="0" max="100" value="0" step="5"></div><button id="reset" class="secondary">Reset filters</button></section>
 <div id="summary" class="metrics" aria-live="polite"><div class="metric"><span>Tracks in selection</span><strong id="k-tracks">—</strong><small id="k-coverage">Waiting for data</small></div><div class="metric"><span>Mean popularity</span><strong id="k-pop">—</strong><small>Score / 100</small></div><div class="metric"><span>High-popularity share</span><strong id="k-high">—</strong><small>Score ≥ 70 · not streams</small></div><div class="metric"><span>Primary artists</span><strong id="k-artist">—</strong><small>Distinct names in selection</small></div></div>
 <div class="section-line"><h2 id="genres">Catalog performance</h2><span id="selection-label"></span></div>
